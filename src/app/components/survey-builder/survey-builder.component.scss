@@ -1,0 +1,18 @@
+// Component-specific styles for survey builder
+nz-card {
+  border-radius: 8px;
+
+  ::ng-deep .ant-card-head {
+    background-color: #f8f9fa;
+  }
+}
+
+textarea {
+  &.font-mono {
+    font-family: 'Courier New', Courier, monospace;
+  }
+}
+
+.transition-shadow {
+  transition: box-shadow 0.3s ease;
+}

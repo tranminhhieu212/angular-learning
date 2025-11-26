@@ -1,0 +1,198 @@
+<div class="max-w-4xl mx-auto p-6">
+  <h1 class="text-3xl font-bold mb-6">{{ form.get('formTitle')?.value }}</h1>
+
+  <form nz-form [formGroup]="form" (ngSubmit)="onSubmit()" nzLayout="vertical">
+    <!-- Sections Array -->
+    <div formArrayName="sections">
+      <nz-card
+        *ngFor="let section of sections.controls; let sIndex = index"
+        [formGroupName]="sIndex"
+        [nzTitle]="section.get('title')?.value"
+        class="mb-6">
+
+        <!-- Questions Array -->
+        <div formArrayName="questions">
+          <div *ngFor="let question of getQuestions(sIndex).controls; let qIndex = index" [formGroupName]="qIndex">
+
+            <ng-container [ngSwitch]="getQuestionConfig(sIndex, qIndex).type">
+
+              <!-- Text Input -->
+              <nz-form-item *ngSwitchCase="'text'">
+                <nz-form-label [nzRequired]="getQuestionConfig(sIndex, qIndex).required">
+                  {{ question.get('label')?.value }}
+                </nz-form-label>
+                <nz-form-control
+                  [nzErrorTip]="textErrorTpl"
+                  [nzValidateStatus]="submitted && question.get('value')?.invalid ? 'error' : ''">
+                  <input
+                    nz-input
+                    formControlName="value"
+                    [placeholder]="'Enter ' + question.get('label')?.value">
+
+                  <ng-template #textErrorTpl let-control>
+                    <ng-container *ngIf="submitted && question.get('value')?.errors">
+                      <div *ngIf="question.get('value')?.errors?.['required']">This field is required</div>
+                      <div *ngIf="question.get('value')?.errors?.['minlength']">
+                        Minimum length is {{ question.get('value')?.errors?.['minlength'].requiredLength }}
+                      </div>
+                      <div *ngIf="question.get('value')?.errors?.['pattern']">Invalid format</div>
+                    </ng-container>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+
+              <!-- Number Input --> 
+              <nz-form-item *ngSwitchCase="'number'">
+                <nz-form-label [nzRequired]="getQuestionConfig(sIndex, qIndex).required">
+                  {{ question.get('label')?.value }}
+                </nz-form-label>
+                <nz-form-control
+                  [nzErrorTip]="numberErrorTpl"
+                  [nzValidateStatus]="submitted && question.get('value')?.invalid ? 'error' : ''">
+                  <nz-input-number
+                    formControlName="value"
+                    [nzMin]="getQuestionConfig(sIndex, qIndex).validation?.min"
+                    [nzMax]="getQuestionConfig(sIndex, qIndex).validation?.max"
+                    [nzPlaceHolder]="'Enter ' + question.get('label')?.value"
+                    class="w-full">
+                  </nz-input-number>
+
+                  <ng-template #numberErrorTpl let-control>
+                    <ng-container *ngIf="submitted && question.get('value')?.errors">
+                      <div *ngIf="question.get('value')?.errors?.['required']">This field is required</div>
+                      <div *ngIf="question.get('value')?.errors?.['min']">
+                        Minimum value is {{ question.get('value')?.errors?.['min'].min }}
+                      </div>
+                      <div *ngIf="question.get('value')?.errors?.['max']">
+                        Maximum value is {{ question.get('value')?.errors?.['max'].max }}
+                      </div>
+                    </ng-container>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+
+              <!-- Select -->
+              <nz-form-item *ngSwitchCase="'select'">
+                <nz-form-label [nzRequired]="getQuestionConfig(sIndex, qIndex).required">
+                  {{ question.get('label')?.value }}
+                </nz-form-label>
+                <nz-form-control
+                  [nzErrorTip]="'This field is required'"
+                  [nzValidateStatus]="submitted && question.get('value')?.invalid ? 'error' : ''">
+                  <nz-select
+                    formControlName="value"
+                    [nzPlaceHolder]="'Select ' + question.get('label')?.value">
+                    <nz-option
+                      *ngFor="let opt of getQuestionConfig(sIndex, qIndex).options"
+                      [nzValue]="opt"
+                      [nzLabel]="opt">
+                    </nz-option>
+                  </nz-select>
+                </nz-form-control>
+              </nz-form-item>
+
+              <!-- Textarea -->
+              <nz-form-item *ngSwitchCase="'textarea'">
+                <nz-form-label [nzRequired]="getQuestionConfig(sIndex, qIndex).required">
+                  {{ question.get('label')?.value }}
+                </nz-form-label>
+                <nz-form-control
+                  [nzErrorTip]="textareaErrorTpl"
+                  [nzValidateStatus]="submitted && question.get('value')?.invalid ? 'error' : ''">
+                  <textarea
+                    nz-input
+                    formControlName="value"
+                    [nzAutosize]="{ minRows: 4, maxRows: 6 }"
+                    [placeholder]="'Enter ' + question.get('label')?.value">
+                  </textarea>
+
+                  <ng-template #textareaErrorTpl let-control>
+                    <ng-container *ngIf="submitted && question.get('value')?.errors">
+                      <div *ngIf="question.get('value')?.errors?.['maxlength']">
+                        Maximum length is {{ question.get('value')?.errors?.['maxlength'].requiredLength }}
+                      </div>
+                    </ng-container>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+
+              <!-- Checkbox -->
+              <nz-form-item *ngSwitchCase="'checkbox'">
+                <nz-form-control>
+                  <label nz-checkbox formControlName="value">
+                    {{ question.get('label')?.value }}
+                  </label>
+                </nz-form-control>
+              </nz-form-item>
+
+            </ng-container>
+          </div>
+        </div>
+      </nz-card>
+    </div>
+
+    <!-- Action Buttons -->
+    <nz-form-item>
+      <nz-form-control>
+        <div class="flex gap-4">
+          <button
+            nz-button
+            nzType="primary"
+            nzSize="large"
+            type="submit">
+            Submit Form
+          </button>
+
+          <button
+            nz-button
+            nzType="default"
+            nzSize="large"
+            type="button"
+            (click)="loadSavedData()">
+            Load Saved Data
+          </button>
+
+          <button
+            nz-button
+            nzType="default"
+            nzSize="large"
+            type="button"
+            (click)="form.reset()">
+            Reset Form
+          </button>
+
+          <button
+            *ngIf="showAllData"
+            nz-button
+            nzType="default"
+            nzDanger
+            nzSize="large"
+            type="button"
+            (click)="clearAllData()">
+            Clear All Application Data
+          </button>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+
+  <!-- All Application Data (Final Decision Tab Only) -->
+  <nz-card *ngIf="showAllData" nzTitle="Complete Application Data" class="mb-6">
+    <nz-collapse>
+      <nz-collapse-panel nzHeader="Basic Information" [nzActive]="false">
+        <pre class="text-[10px] overflow-auto">{{ allTabsData.basicInfo | json }}</pre>
+      </nz-collapse-panel>
+      <nz-collapse-panel nzHeader="Experience & Education" [nzActive]="false">
+        <pre class="text-[10px] overflow-auto">{{ allTabsData.experienceEducation | json }}</pre>
+      </nz-collapse-panel>
+      <nz-collapse-panel nzHeader="Data Gathering" [nzActive]="false">
+        <pre class="text-[10px] overflow-auto">{{ allTabsData.dataGathering | json }}</pre>
+      </nz-collapse-panel>
+    </nz-collapse>
+  </nz-card>
+
+  <!-- Debug Output -->
+  <nz-card nzTitle="Form Value">
+    <pre class="text-[10px] overflow-auto">{{ form.value | json }}</pre>
+  </nz-card>
+</div>

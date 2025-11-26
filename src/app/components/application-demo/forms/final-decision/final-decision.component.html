@@ -1,0 +1,159 @@
+<div class="p-6">
+  <h2 class="text-2xl font-semibold mb-4">{{ config.formTitle }}</h2>
+
+  <!-- Application Summary -->
+  <nz-card nzTitle="Application Summary" class="mb-6" *ngIf="allTabsData.basicInfo || allTabsData.experienceEducation || allTabsData.dataGathering">
+    <nz-alert
+      nzType="info"
+      nzMessage="Review the collected information before making final decision"
+      nzShowIcon
+      class="mb-4">
+    </nz-alert>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+      <div *ngIf="allTabsData.basicInfo">
+        <h3 class="font-semibold mb-2">Basic Information</h3>
+        <p class="text-gray-600">Data collected: ✓</p>
+      </div>
+      <div *ngIf="allTabsData.experienceEducation">
+        <h3 class="font-semibold mb-2">Experience & Education</h3>
+        <p class="text-gray-600">Data collected: ✓</p>
+      </div>
+      <div *ngIf="allTabsData.dataGathering">
+        <h3 class="font-semibold mb-2">Personal & Payroll</h3>
+        <p class="text-gray-600">Data collected: ✓</p>
+      </div>
+    </div>
+  </nz-card>
+
+  <form nz-form [formGroup]="form" (ngSubmit)="onSubmit()" nzLayout="vertical">
+    <div formArrayName="sections">
+      <nz-card
+        *ngFor="let section of form.get('sections')?.value; let sIndex = index"
+        [nzTitle]="section.title"
+        class="mb-6">
+
+        <div [formGroupName]="sIndex">
+          <div formArrayName="questions">
+            <div *ngFor="let question of section.questions; let qIndex = index" [formGroupName]="qIndex">
+
+              <ng-container [ngSwitch]="question.type">
+                <!-- Text Input -->
+                <nz-form-item *ngSwitchCase="'text'">
+                  <nz-form-label [nzRequired]="question.required">
+                    {{ question.label }}
+                  </nz-form-label>
+                  <nz-form-control [nzErrorTip]="errorTpl">
+                    <input
+                      nz-input
+                      formControlName="value"
+                      [placeholder]="'Enter ' + question.label">
+
+                    <ng-template #errorTpl>
+                      <ng-container *ngIf="submitted && form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors">
+                        <div *ngIf="form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['required']">
+                          This field is required
+                        </div>
+                      </ng-container>
+                    </ng-template>
+                  </nz-form-control>
+                </nz-form-item>
+
+                <!-- Number Input -->
+                <nz-form-item *ngSwitchCase="'number'">
+                  <nz-form-label [nzRequired]="question.required">
+                    {{ question.label }}
+                  </nz-form-label>
+                  <nz-form-control [nzErrorTip]="numberErrorTpl">
+                    <nz-input-number
+                      formControlName="value"
+                      [nzPlaceHolder]="'Enter ' + question.label"
+                      class="w-full">
+                    </nz-input-number>
+
+                    <ng-template #numberErrorTpl>
+                      <ng-container *ngIf="submitted && form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors">
+                        <div *ngIf="form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['required']">
+                          This field is required
+                        </div>
+                      </ng-container>
+                    </ng-template>
+                  </nz-form-control>
+                </nz-form-item>
+
+                <!-- Select -->
+                <nz-form-item *ngSwitchCase="'select'">
+                  <nz-form-label [nzRequired]="question.required">
+                    {{ question.label }}
+                  </nz-form-label>
+                  <nz-form-control [nzErrorTip]="'This field is required'">
+                    <nz-select
+                      formControlName="value"
+                      [nzPlaceHolder]="'Select ' + question.label">
+                      <nz-option
+                        *ngFor="let opt of config.sections[sIndex].questions[qIndex].options"
+                        [nzValue]="opt"
+                        [nzLabel]="opt">
+                      </nz-option>
+                    </nz-select>
+                  </nz-form-control>
+                </nz-form-item>
+
+                <!-- Textarea -->
+                <nz-form-item *ngSwitchCase="'textarea'">
+                  <nz-form-label [nzRequired]="question.required">
+                    {{ question.label }}
+                  </nz-form-label>
+                  <nz-form-control [nzErrorTip]="textareaErrorTpl">
+                    <textarea
+                      nz-input
+                      formControlName="value"
+                      [nzAutosize]="{ minRows: 4, maxRows: 6 }"
+                      [placeholder]="'Enter ' + question.label">
+                    </textarea>
+
+                    <ng-template #textareaErrorTpl>
+                      <ng-container *ngIf="submitted && form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors">
+                        <div *ngIf="form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['required']">
+                          This field is required
+                        </div>
+                        <div *ngIf="form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['maxlength']">
+                          Maximum length is {{ form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['maxlength'].requiredLength }}
+                        </div>
+                      </ng-container>
+                    </ng-template>
+                  </nz-form-control>
+                </nz-form-item>
+              </ng-container>
+
+            </div>
+          </div>
+        </div>
+      </nz-card>
+    </div>
+
+    <nz-form-item>
+      <nz-form-control>
+        <div class="flex gap-4">
+          <button nz-button nzType="primary" nzSize="large" type="submit">
+            Submit Application
+          </button>
+          <button nz-button nzType="default" nzSize="large" type="button" (click)="loadSavedData()">
+            Load Saved Data
+          </button>
+          <button nz-button nzType="default" nzSize="large" type="button" (click)="form.reset()">
+            Reset
+          </button>
+          <button nz-button nzType="default" nzDanger nzSize="large" type="button" (click)="clearAllData()">
+            Clear All Data
+          </button>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+
+  <!-- Debug: Show complete application data -->
+  <nz-card nzTitle="Complete Application Data" class="mt-6" *ngIf="allTabsData">
+    <pre class="text-xs overflow-auto max-h-96">{{ allTabsData | json }}</pre>
+  </nz-card>
+</div>

@@ -1,0 +1,185 @@
+<div class="min-h-screen bg-gray-50 p-8">
+  <div class="max-w-4xl mx-auto">
+    <div *ngIf="surveyConfig" class="bg-white rounded-lg shadow-lg p-8">
+      <!-- Survey Header -->
+      <div class="mb-8 border-b pb-6">
+        <div class="flex justify-between items-start">
+          <div>
+            <h1 class="text-3xl font-bold text-gray-800 mb-2">{{ surveyConfig.title }}</h1>
+            <p class="text-gray-600">{{ surveyConfig.description }}</p>
+          </div>
+          <button nz-button nzType="default" (click)="backToBuilder()">
+            <span nz-icon nzType="arrow-left" nzTheme="outline"></span>
+            Back to Builder
+          </button>
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="mt-6">
+          <nz-progress
+            [nzPercent]="((currentSectionIndex + 1) / surveyConfig.sections.length) * 100"
+            nzStatus="active">
+          </nz-progress>
+          <p class="text-sm text-gray-500 mt-2">
+            Section {{ currentSectionIndex + 1 }} of {{ surveyConfig.sections.length }}
+          </p>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <form [formGroup]="surveyForm" (ngSubmit)="onSubmit()" *ngIf="surveyForm">
+        <div formArrayName="sections">
+          <!-- Current Section -->
+          <div *ngFor="let section of surveyConfig.sections; let sectionIndex = index"
+               [formGroupName]="sectionIndex"
+               [hidden]="sectionIndex !== currentSectionIndex">
+
+            <div class="mb-8">
+              <h2 class="text-2xl font-semibold text-gray-800 mb-2">
+                {{ section.title }}
+              </h2>
+              <p class="text-gray-600 mb-6">{{ section.description }}</p>
+
+              <!-- Questions -->
+              <div formArrayName="questions">
+                <div *ngFor="let question of section.questions; let questionIndex = index"
+                     [formGroupName]="questionIndex"
+                     class="mb-6">
+
+                  <nz-form-item>
+                    <nz-form-label [nzRequired]="hasRequiredValidation(question)">
+                      {{ question.label }}
+                    </nz-form-label>
+                    <nz-form-control
+                      [nzErrorTip]="getErrorMessage(question, getQuestionControl(sectionIndex, questionIndex))">
+
+                      <!-- Text Input -->
+                      <input
+                        *ngIf="question.type === 'text'"
+                        nz-input
+                        formControlName="value"
+                        [placeholder]="question.placeholder || ''"
+                        class="w-full" />
+
+                      <!-- Number Input -->
+                      <nz-input-number
+                        *ngIf="question.type === 'number'"
+                        formControlName="value"
+                        [nzPlaceHolder]="question.placeholder || ''"
+                        class="w-full">
+                      </nz-input-number>
+
+                      <!-- Textarea -->
+                      <textarea
+                        *ngIf="question.type === 'textarea'"
+                        nz-input
+                        formControlName="value"
+                        [placeholder]="question.placeholder || ''"
+                        [nzAutosize]="{ minRows: 3, maxRows: 6 }"
+                        class="w-full">
+                      </textarea>
+
+                      <!-- Select Dropdown -->
+                      <nz-select
+                        *ngIf="question.type === 'select'"
+                        formControlName="value"
+                        [nzPlaceHolder]="question.placeholder || 'Select an option'"
+                        class="w-full">
+                        <nz-option
+                          *ngFor="let option of question.options"
+                          [nzLabel]="option.label"
+                          [nzValue]="option.value">
+                        </nz-option>
+                      </nz-select>
+
+                      <!-- Radio Buttons -->
+                      <nz-radio-group
+                        *ngIf="question.type === 'radio'"
+                        formControlName="value"
+                        class="w-full">
+                        <label
+                          nz-radio
+                          *ngFor="let option of question.options"
+                          [nzValue]="option.value"
+                          class="block mb-2">
+                          {{ option.label }}
+                        </label>
+                      </nz-radio-group>
+
+                      <!-- Checkboxes -->
+                      <div *ngIf="question.type === 'checkbox'" class="w-full">
+                        <label
+                          nz-checkbox
+                          *ngFor="let option of question.options"
+                          [nzChecked]="isCheckboxChecked(sectionIndex, questionIndex, option.value)"
+                          (nzCheckedChange)="onCheckboxChange(sectionIndex, questionIndex, option.value, $event)"
+                          class="block mb-2">
+                          {{ option.label }}
+                        </label>
+                      </div>
+
+                    </nz-form-control>
+                  </nz-form-item>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="flex justify-between mt-8 pt-6 border-t">
+          <button
+            nz-button
+            nzType="default"
+            type="button"
+            (click)="previousSection()"
+            [disabled]="currentSectionIndex === 0">
+            <span nz-icon nzType="left" nzTheme="outline"></span>
+            Previous
+          </button>
+
+          <div class="flex gap-4">
+            <button
+              *ngIf="currentSectionIndex < surveyConfig.sections.length - 1"
+              nz-button
+              nzType="primary"
+              type="button"
+              (click)="nextSection()">
+              Next
+              <span nz-icon nzType="right" nzTheme="outline"></span>
+            </button>
+
+            <button
+              *ngIf="currentSectionIndex === surveyConfig.sections.length - 1"
+              nz-button
+              nzType="primary"
+              type="submit">
+              <span nz-icon nzType="check" nzTheme="outline"></span>
+              Submit Survey
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- Form Value Debug (for learning purposes) -->
+      <nz-divider></nz-divider>
+      <div class="mt-8">
+        <h3 class="text-lg font-semibold mb-4">Current Form Values (Debug)</h3>
+        <pre class="bg-gray-100 p-4 rounded text-sm overflow-auto">{{ surveyForm?.value | json }}</pre>
+      </div>
+    </div>
+
+    <!-- No Survey Selected -->
+    <nz-card *ngIf="!surveyConfig">
+      <nz-empty
+        nzNotFoundContent="No survey selected"
+        [nzNotFoundFooter]="emptyFooter">
+        <ng-template #emptyFooter>
+          <button nz-button nzType="primary" (click)="backToBuilder()">
+            Go to Survey Builder
+          </button>
+        </ng-template>
+      </nz-empty>
+    </nz-card>
+  </div>
+</div>

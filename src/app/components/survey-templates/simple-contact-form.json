@@ -1,0 +1,93 @@
+{
+  "id": "simple-contact-form",
+  "title": "Contact Us",
+  "description": "Get in touch with our team",
+  "sections": [
+    {
+      "id": "contact-details",
+      "title": "Contact Information",
+      "description": "Please provide your contact details",
+      "order": 1,
+      "questions": [
+        {
+          "id": "name",
+          "label": "Name",
+          "type": "text",
+          "placeholder": "Your name",
+          "order": 1,
+          "validations": [
+            {
+              "type": "required",
+              "message": "Name is required"
+            }
+          ]
+        },
+        {
+          "id": "email",
+          "label": "Email",
+          "type": "text",
+          "placeholder": "your@email.com",
+          "order": 2,
+          "validations": [
+            {
+              "type": "required",
+              "message": "Email is required"
+            },
+            {
+              "type": "email",
+              "message": "Invalid email format"
+            }
+          ]
+        },
+        {
+          "id": "subject",
+          "label": "Subject",
+          "type": "select",
+          "order": 3,
+          "options": [
+            {
+              "label": "General Inquiry",
+              "value": "general"
+            },
+            {
+              "label": "Technical Support",
+              "value": "support"
+            },
+            {
+              "label": "Sales",
+              "value": "sales"
+            },
+            {
+              "label": "Feedback",
+              "value": "feedback"
+            }
+          ],
+          "validations": [
+            {
+              "type": "required",
+              "message": "Please select a subject"
+            }
+          ]
+        },
+        {
+          "id": "message",
+          "label": "Message",
+          "type": "textarea",
+          "placeholder": "How can we help you?",
+          "order": 4,
+          "validations": [
+            {
+              "type": "required",
+              "message": "Message is required"
+            },
+            {
+              "type": "minLength",
+              "value": 10,
+              "message": "Message must be at least 10 characters"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

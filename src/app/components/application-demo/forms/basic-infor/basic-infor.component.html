@@ -1,0 +1,61 @@
+<div class="p-6">
+  <h2 class="text-2xl font-semibold mb-4">{{ config.formTitle }}</h2>
+
+  <form nz-form [formGroup]="form" (ngSubmit)="onSubmit()" nzLayout="vertical">
+    <div formArrayName="sections">
+      <nz-card
+        *ngFor="let section of form.get('sections')?.value; let sIndex = index"
+        [nzTitle]="section.title"
+        class="mb-6">
+
+        <div [formGroupName]="sIndex">
+          <div formArrayName="questions">
+            <div *ngFor="let question of section.questions; let qIndex = index" [formGroupName]="qIndex">
+              <nz-form-item>
+                <nz-form-label [nzRequired]="question.required">
+                  {{ question.label }}
+                </nz-form-label>
+                <nz-form-control [nzErrorTip]="errorTpl">
+                  <input
+                    nz-input
+                    formControlName="value"
+                    [placeholder]="'Enter ' + question.label">
+
+                  <ng-template #errorTpl>
+                    <ng-container *ngIf="submitted && form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors">
+                      <div *ngIf="form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['required']">
+                        This field is required
+                      </div>
+                      <div *ngIf="form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['minlength']">
+                        Minimum length is {{ form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['minlength'].requiredLength }}
+                      </div>
+                      <div *ngIf="form.get(['sections', sIndex, 'questions', qIndex, 'value'])?.errors?.['pattern']">
+                        Invalid format
+                      </div>
+                    </ng-container>
+                  </ng-template>
+                </nz-form-control>
+              </nz-form-item>
+            </div>
+          </div>
+        </div>
+      </nz-card>
+    </div>
+
+    <nz-form-item>
+      <nz-form-control>
+        <div class="flex gap-4">
+          <button nz-button nzType="primary" nzSize="large" type="submit">
+            Save & Continue
+          </button>
+          <button nz-button nzType="default" nzSize="large" type="button" (click)="loadSavedData()">
+            Load Saved Data
+          </button>
+          <button nz-button nzType="default" nzSize="large" type="button" (click)="form.reset()">
+            Reset
+          </button>
+        </div>
+      </nz-form-control>
+    </nz-form-item>
+  </form>
+</div>

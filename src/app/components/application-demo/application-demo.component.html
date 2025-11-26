@@ -1,0 +1,20 @@
+<div class="max-w-4xl mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6">Application Demo</h1>
+    <nz-tabset (nzSelectedIndexChange)="onTabChange($event)">
+        <nz-tab nzTitle="Basic Information">
+            <app-application-dynamic-form [config]="formConfigs.basicInformation" [storageKey]="'basicInfo'"></app-application-dynamic-form>
+        </nz-tab>
+
+        <nz-tab nzTitle="Experience & Education">
+            <app-application-dynamic-form [config]="formConfigs.experienceEducation" [storageKey]="'experienceEducation'"></app-application-dynamic-form>
+        </nz-tab>
+
+        <nz-tab nzTitle="Data Gathering">
+            <app-application-dynamic-form [config]="formConfigs.dataGathering" [storageKey]="'dataGathering'"></app-application-dynamic-form>
+        </nz-tab>
+
+        <nz-tab nzTitle="Final Decision">
+            <app-application-dynamic-form [config]="formConfigs.finalDecision" [storageKey]="'finalDecision'" [showAllData]="true"></app-application-dynamic-form>
+        </nz-tab>
+    </nz-tabset>
+</div>

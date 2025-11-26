@@ -1,0 +1,240 @@
+{
+  "id": "customer-feedback-survey",
+  "title": "Customer Feedback Survey",
+  "description": "Help us improve our services by sharing your experience",
+  "sections": [
+    {
+      "id": "personal-information",
+      "title": "Personal Information",
+      "description": "Tell us a bit about yourself",
+      "order": 1,
+      "questions": [
+        {
+          "id": "full-name",
+          "label": "Full Name",
+          "type": "text",
+          "placeholder": "Enter your full name",
+          "order": 1,
+          "validations": [
+            {
+              "type": "required",
+              "message": "Name is required"
+            },
+            {
+              "type": "minLength",
+              "value": 3,
+              "message": "Name must be at least 3 characters"
+            }
+          ]
+        },
+        {
+          "id": "email",
+          "label": "Email Address",
+          "type": "text",
+          "placeholder": "your@email.com",
+          "order": 2,
+          "validations": [
+            {
+              "type": "required",
+              "message": "Email is required"
+            },
+            {
+              "type": "email",
+              "message": "Please enter a valid email address"
+            }
+          ]
+        },
+        {
+          "id": "age",
+          "label": "Age",
+          "type": "number",
+          "placeholder": "Enter your age",
+          "order": 3,
+          "validations": [
+            {
+              "type": "required",
+              "message": "Age is required"
+            },
+            {
+              "type": "min",
+              "value": 18,
+              "message": "You must be at least 18 years old"
+            },
+            {
+              "type": "max",
+              "value": 100,
+              "message": "Please enter a valid age"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "service-feedback",
+      "title": "Service Feedback",
+      "description": "Rate your experience with our service",
+      "order": 2,
+      "questions": [
+        {
+          "id": "satisfaction-level",
+          "label": "How satisfied are you with our service?",
+          "type": "select",
+          "placeholder": "Select your satisfaction level",
+          "order": 1,
+          "options": [
+            {
+              "label": "Very Satisfied",
+              "value": 5
+            },
+            {
+              "label": "Satisfied",
+              "value": 4
+            },
+            {
+              "label": "Neutral",
+              "value": 3
+            },
+            {
+              "label": "Dissatisfied",
+              "value": 2
+            },
+            {
+              "label": "Very Dissatisfied",
+              "value": 1
+            }
+          ],
+          "validations": [
+            {
+              "type": "required",
+              "message": "Please select a satisfaction level"
+            }
+          ]
+        },
+        {
+          "id": "features-used",
+          "label": "Which features have you used? (Select all that apply)",
+          "type": "checkbox",
+          "order": 2,
+          "options": [
+            {
+              "label": "Online Ordering",
+              "value": "online-ordering"
+            },
+            {
+              "label": "Customer Support",
+              "value": "customer-support"
+            },
+            {
+              "label": "Mobile App",
+              "value": "mobile-app"
+            },
+            {
+              "label": "Loyalty Program",
+              "value": "loyalty-program"
+            }
+          ]
+        },
+        {
+          "id": "recommendation",
+          "label": "Would you recommend our service to others?",
+          "type": "radio",
+          "order": 3,
+          "options": [
+            {
+              "label": "Definitely Yes",
+              "value": "definitely-yes"
+            },
+            {
+              "label": "Probably Yes",
+              "value": "probably-yes"
+            },
+            {
+              "label": "Not Sure",
+              "value": "not-sure"
+            },
+            {
+              "label": "Probably Not",
+              "value": "probably-not"
+            },
+            {
+              "label": "Definitely Not",
+              "value": "definitely-not"
+            }
+          ],
+          "validations": [
+            {
+              "type": "required",
+              "message": "Please select an option"
+            }
+          ]
+        },
+        {
+          "id": "additional-comments",
+          "label": "Additional Comments or Suggestions",
+          "type": "textarea",
+          "placeholder": "Please share any additional feedback...",
+          "order": 4,
+          "validations": [
+            {
+              "type": "maxLength",
+              "value": 500,
+              "message": "Comments must be less than 500 characters"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "product-feedback",
+      "title": "Product Feedback",
+      "description": "Tell us about your experience with our products",
+      "order": 3,
+      "questions": [
+        {
+          "id": "product-quality",
+          "label": "How would you rate the quality of our products?",
+          "type": "select",
+          "order": 1,
+          "options": [
+            {
+              "label": "Excellent",
+              "value": "excellent"
+            },
+            {
+              "label": "Good",
+              "value": "good"
+            },
+            {
+              "label": "Average",
+              "value": "average"
+            },
+            {
+              "label": "Poor",
+              "value": "poor"
+            }
+          ],
+          "validations": [
+            {
+              "type": "required",
+              "message": "Please rate the product quality"
+            }
+          ]
+        },
+        {
+          "id": "improvements",
+          "label": "What improvements would you like to see?",
+          "type": "textarea",
+          "placeholder": "Describe any improvements or new features you'd like...",
+          "order": 2,
+          "validations": [
+            {
+              "type": "minLength",
+              "value": 10,
+              "message": "Please provide at least 10 characters"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

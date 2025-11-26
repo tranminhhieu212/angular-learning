@@ -1,0 +1,73 @@
+<div class="min-h-screen py-12 px-4">
+  <div class="max-w-2xl mx-auto">
+    <nz-card nzTitle="Reactive Forms Demo">
+      <form nz-form [formGroup]="userForm" (ngSubmit)="onSubmit()" nzLayout="vertical">
+
+        <!-- Name -->
+        <nz-form-item>
+          <nz-form-label nzRequired nzFor="name">Name</nz-form-label>
+          <nz-form-control nzErrorTip="Please enter a valid name (min 3 characters)">
+            <input nz-input formControlName="name" id="name" placeholder="Enter your name" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- Email -->
+        <nz-form-item>
+          <nz-form-label nzRequired nzFor="email">Email</nz-form-label>
+          <nz-form-control nzErrorTip="Please enter a valid email address">
+            <input nz-input formControlName="email" id="email" placeholder="Enter your email" />
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- Age -->
+        <nz-form-item>
+          <nz-form-label nzRequired nzFor="age">Age</nz-form-label>
+          <nz-form-control nzErrorTip="Age must be between 10 and 100">
+            <nz-input-number
+              formControlName="age"
+              id="age"
+              [nzMin]="10"
+              [nzMax]="100"
+              style="width: 100%"
+              nzPlaceHolder="Enter your age">
+            </nz-input-number>
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- Country -->
+        <nz-form-item>
+          <nz-form-label nzRequired nzFor="country">Country</nz-form-label>
+          <nz-form-control nzErrorTip="Please select a country">
+            <nz-select formControlName="country" id="country" nzPlaceHolder="Select a country">
+              <nz-option nzValue="vietnam" nzLabel="Vietnam"></nz-option>
+              <nz-option nzValue="usa" nzLabel="USA"></nz-option>
+              <nz-option nzValue="uk" nzLabel="UK"></nz-option>
+            </nz-select>
+          </nz-form-control>
+        </nz-form-item>
+
+        <!-- Buttons -->
+        <nz-form-item>
+          <nz-form-control>
+            <div class="flex gap-4">
+              <button nz-button nzType="primary" type="submit">Submit</button>
+              <button nz-button nzType="default" type="button" (click)="resetForm()">Reset</button>
+              <button nz-button type="button" routerLink="/">Back to Home</button>
+            </div>
+          </nz-form-control>
+        </nz-form-item>
+      </form>
+
+      <!-- Form Value Display -->
+      <nz-alert
+        nzType="info"
+        nzMessage="Form Value"
+        [nzDescription]="formValueTemplate"
+        nzShowIcon>
+      </nz-alert>
+      <ng-template #formValueTemplate>
+        <pre class="text-sm mt-2">{{ userForm.value | json }}</pre>
+      </ng-template>
+    </nz-card>
+  </div>
+</div>

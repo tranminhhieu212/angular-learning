@@ -1,0 +1,199 @@
+<div class="min-h-screen bg-gray-100 py-12 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-blue-600">Routing Demo</h1>
+      <button routerLink="/" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+        Back to Home
+      </button>
+    </div>
+
+    <!-- Current Route Info -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Current Route Information</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="bg-gray-50 p-4 rounded">
+          <p class="text-sm text-gray-500">Current URL:</p>
+          <p class="font-mono text-blue-600">{{ routeInfo.url }}</p>
+        </div>
+        <div class="bg-gray-50 p-4 rounded">
+          <p class="text-sm text-gray-500">Route Path:</p>
+          <p class="font-mono">{{ routeInfo.path || '(root)' }}</p>
+        </div>
+        <div class="bg-gray-50 p-4 rounded">
+          <p class="text-sm text-gray-500">Fragment:</p>
+          <p class="font-mono">{{ routeInfo.fragment || '(none)' }}</p>
+        </div>
+        <div class="bg-gray-50 p-4 rounded">
+          <p class="text-sm text-gray-500">Query Params:</p>
+          <p class="font-mono text-sm">{{ (queryParams | json) || '{}' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- RouterLink Navigation -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">RouterLink Navigation</h2>
+      <p class="text-gray-600 mb-4">Using the <code class="bg-gray-100 px-2 py-1 rounded">routerLink</code> directive for declarative navigation.</p>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+        <a *ngFor="let route of availableRoutes"
+           [routerLink]="route.path"
+           routerLinkActive="ring-2 ring-blue-500"
+           [routerLinkActiveOptions]="{ exact: route.path === '/' }"
+           class="block p-3 bg-gray-50 rounded hover:bg-blue-50 transition-colors cursor-pointer">
+          <p class="font-medium text-gray-800">{{ route.label }}</p>
+          <p class="text-xs text-gray-500">{{ route.path }}</p>
+        </a>
+      </div>
+    </div>
+
+    <!-- Programmatic Navigation -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Programmatic Navigation</h2>
+      <p class="text-gray-600 mb-4">Using <code class="bg-gray-100 px-2 py-1 rounded">Router.navigate()</code> for navigation in TypeScript.</p>
+
+      <div class="space-y-4">
+        <!-- Select and Navigate -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Select a route:</label>
+          <div class="flex gap-2">
+            <select
+              [(ngModel)]="selectedRoute"
+              class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="">Choose a route...</option>
+              <option *ngFor="let route of availableRoutes" [value]="route.path">
+                {{ route.label }} ({{ route.path }})
+              </option>
+            </select>
+            <button
+              (click)="navigateTo(selectedRoute)"
+              [disabled]="!selectedRoute"
+              class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed">
+              Navigate
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Navigation Buttons -->
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Quick navigation:</label>
+          <div class="flex flex-wrap gap-2">
+            <button
+              (click)="navigateTo('/')"
+              class="bg-gray-200 text-gray-700 px-3 py-1 rounded hover:bg-gray-300 text-sm">
+              Go to Home
+            </button>
+            <button
+              (click)="navigateTo('/reactive-forms')"
+              class="bg-gray-200 text-gray-700 px-3 py-1 rounded hover:bg-gray-300 text-sm">
+              Go to Forms
+            </button>
+            <button
+              (click)="navigateTo('/pipes')"
+              class="bg-gray-200 text-gray-700 px-3 py-1 rounded hover:bg-gray-300 text-sm">
+              Go to Pipes
+            </button>
+            <button
+              (click)="navigateTo('/rxjs')"
+              class="bg-gray-200 text-gray-700 px-3 py-1 rounded hover:bg-gray-300 text-sm">
+              Go to RxJS
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Query Parameters -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Query Parameters</h2>
+      <p class="text-gray-600 mb-4">Adding and reading query parameters from the URL.</p>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button
+          (click)="navigateWithParams()"
+          class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+          Add Query Params
+        </button>
+        <button
+          (click)="clearQueryParams()"
+          class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+          Clear Params
+        </button>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded">
+        <p class="text-sm text-gray-500 mb-2">Current Query Parameters:</p>
+        <div *ngIf="(queryParams | keyvalue).length > 0; else noParams">
+          <div *ngFor="let param of queryParams | keyvalue" class="font-mono text-sm py-1">
+            <span class="text-purple-600">{{ param.key }}</span>: {{ param.value }}
+          </div>
+        </div>
+        <ng-template #noParams>
+          <p class="text-gray-400 italic">No query parameters</p>
+        </ng-template>
+      </div>
+    </div>
+
+    <!-- Fragment Navigation -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6" id="fragment-section">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Fragment Navigation</h2>
+      <p class="text-gray-600 mb-4">Using URL fragments (hash) for in-page navigation.</p>
+
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button
+          (click)="navigateWithFragment('fragment-section')"
+          class="bg-teal-500 text-white px-4 py-2 rounded hover:bg-teal-600">
+          Add #fragment-section
+        </button>
+        <button
+          (click)="navigateWithFragment('history-section')"
+          class="bg-teal-500 text-white px-4 py-2 rounded hover:bg-teal-600">
+          Add #history-section
+        </button>
+        <button
+          (click)="clearQueryParams()"
+          class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+          Clear Fragment
+        </button>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded">
+        <p class="text-sm text-gray-500">Current Fragment:</p>
+        <p class="font-mono text-teal-600">{{ routeInfo.fragment || '(none)' }}</p>
+      </div>
+    </div>
+
+    <!-- Navigation History -->
+    <div class="bg-white rounded-lg shadow-md p-6" id="history-section">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Navigation History</h2>
+      <p class="text-gray-600 mb-4">Tracking navigation events within this session.</p>
+
+      <div class="flex gap-2 mb-4">
+        <button
+          (click)="goBack()"
+          [disabled]="navigationHistory.length <= 1"
+          class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed">
+          Go Back
+        </button>
+        <button
+          (click)="clearHistory()"
+          class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+          Clear History
+        </button>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded max-h-[200px] overflow-y-auto">
+        <div *ngFor="let url of navigationHistory; let i = index; let last = last"
+             class="py-1 font-mono text-sm"
+             [class.text-blue-600]="last"
+             [class.font-bold]="last">
+          <span class="text-gray-400 mr-2">{{ i + 1 }}.</span>
+          {{ url }}
+          <span *ngIf="last" class="text-xs text-green-500 ml-2">(current)</span>
+        </div>
+        <div *ngIf="navigationHistory.length === 0" class="text-gray-400 italic">
+          No navigation history
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

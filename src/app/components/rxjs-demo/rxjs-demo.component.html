@@ -1,0 +1,196 @@
+<div class="min-h-screen bg-gray-100 py-12 px-4">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex justify-between items-center mb-8">
+      <h1 class="text-3xl font-bold text-blue-600">RxJS Demo</h1>
+      <button routerLink="/" class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+        Back to Home
+      </button>
+    </div>
+
+    <!-- Basic Observable -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Basic Observable</h2>
+      <p class="text-gray-600 mb-4">Demonstrates creating a custom Observable that emits values over time.</p>
+      <button
+        (click)="runBasicObservable()"
+        class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 mb-4">
+        Run Observable
+      </button>
+      <div class="bg-gray-50 p-4 rounded min-h-[100px]">
+        <div *ngFor="let item of basicObservableOutput" class="py-1 font-mono text-sm"
+             [class.text-green-600]="item.includes('completed')">
+          {{ item }}
+        </div>
+        <div *ngIf="basicObservableOutput.length === 0" class="text-gray-400 italic">
+          Click the button to see Observable emissions
+        </div>
+      </div>
+    </div>
+
+    <!-- Interval Observable -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Interval Observable</h2>
+      <p class="text-gray-600 mb-4">Using interval() to emit values every second (takes first 5).</p>
+      <div class="flex gap-2 mb-4">
+        <button
+          (click)="startInterval()"
+          [disabled]="isIntervalRunning"
+          class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600 disabled:opacity-50 disabled:cursor-not-allowed">
+          Start
+        </button>
+        <button
+          (click)="stopInterval()"
+          [disabled]="!isIntervalRunning"
+          class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed">
+          Stop
+        </button>
+      </div>
+      <div class="bg-gray-50 p-4 rounded">
+        <div class="flex flex-wrap gap-2">
+          <span *ngFor="let num of intervalOutput"
+                class="px-3 py-1 rounded-full text-sm"
+                [class]="num === -1 ? 'bg-green-100 text-green-800' : 'bg-blue-100 text-blue-800'">
+            {{ num === -1 ? 'Completed!' : num }}
+          </span>
+        </div>
+        <div *ngIf="intervalOutput.length === 0" class="text-gray-400 italic">
+          Click Start to begin interval
+        </div>
+      </div>
+    </div>
+
+    <!-- Map & Filter Operators -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Map & Filter Operators</h2>
+      <p class="text-gray-600 mb-4">
+        Source: [{{ numbers.join(', ') }}]<br>
+        Pipeline: filter(even numbers) → map(square)
+      </p>
+      <button
+        (click)="runMapFilter()"
+        class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600 mb-4">
+        Run Pipeline
+      </button>
+      <div class="bg-gray-50 p-4 rounded">
+        <div *ngIf="mapFilterOutput.length > 0" class="font-mono">
+          Result: [{{ mapFilterOutput.join(', ') }}]
+        </div>
+        <div *ngIf="mapFilterOutput.length === 0" class="text-gray-400 italic">
+          Click button to see filtered & mapped results
+        </div>
+      </div>
+    </div>
+
+    <!-- Subject Demo -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Subject</h2>
+      <p class="text-gray-600 mb-4">A Subject is both an Observable and an Observer - it can emit and receive values.</p>
+      <div class="flex gap-2 mb-4">
+        <input
+          type="text"
+          [(ngModel)]="subjectValue"
+          (keyup.enter)="sendMessage()"
+          placeholder="Type a message..."
+          class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <button
+          (click)="sendMessage()"
+          class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+          Send
+        </button>
+        <button
+          (click)="clearMessages()"
+          class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600">
+          Clear
+        </button>
+      </div>
+      <div class="bg-gray-50 p-4 rounded min-h-[80px] max-h-[200px] overflow-y-auto">
+        <div *ngFor="let msg of subjectMessages; let i = index" class="py-1">
+          <span class="text-gray-400 text-sm">{{ i + 1 }}.</span> {{ msg }}
+        </div>
+        <div *ngIf="subjectMessages.length === 0" class="text-gray-400 italic">
+          No messages yet
+        </div>
+      </div>
+    </div>
+
+    <!-- BehaviorSubject Demo -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">BehaviorSubject</h2>
+      <p class="text-gray-600 mb-4">BehaviorSubject holds a current value and emits it immediately to new subscribers.</p>
+      <div class="flex items-center gap-4 mb-4">
+        <button
+          (click)="decrement()"
+          class="bg-red-500 text-white w-10 h-10 rounded-full hover:bg-red-600 text-xl font-bold">
+          -
+        </button>
+        <span class="text-4xl font-bold w-20 text-center">{{ counter$ | async }}</span>
+        <button
+          (click)="increment()"
+          class="bg-green-500 text-white w-10 h-10 rounded-full hover:bg-green-600 text-xl font-bold">
+          +
+        </button>
+        <button
+          (click)="resetCounter()"
+          class="bg-gray-500 text-white px-4 py-2 rounded hover:bg-gray-600 ml-4">
+          Reset
+        </button>
+      </div>
+      <div class="bg-gray-50 p-4 rounded">
+        <p class="text-sm text-gray-500 mb-2">Value History:</p>
+        <div class="flex flex-wrap gap-2">
+          <span *ngFor="let val of behaviorSubjectHistory"
+                class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded text-sm">
+            {{ val }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Async Pipe Demo -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Async Pipe</h2>
+      <p class="text-gray-600 mb-4">The async pipe subscribes to an Observable and automatically unsubscribes.</p>
+      <button
+        (click)="loadAsyncData()"
+        [disabled]="isLoading"
+        class="bg-teal-500 text-white px-4 py-2 rounded hover:bg-teal-600 disabled:opacity-50 mb-4">
+        {{ isLoading ? 'Loading...' : 'Load Data (2s delay)' }}
+      </button>
+      <div class="bg-gray-50 p-4 rounded">
+        <div *ngIf="isLoading" class="flex items-center gap-2">
+          <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-teal-500"></div>
+          <span class="text-gray-600">Loading data...</span>
+        </div>
+        <ul *ngIf="!isLoading" class="list-disc list-inside">
+          <li *ngFor="let item of asyncData$ | async" class="py-1">{{ item }}</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Debounce Search Demo -->
+    <div class="bg-white rounded-lg shadow-md p-6">
+      <h2 class="text-2xl font-semibold mb-4 text-gray-800">Debounced Search</h2>
+      <p class="text-gray-600 mb-4">Uses debounceTime, distinctUntilChanged, and switchMap for efficient searching.</p>
+      <input
+        type="text"
+        [ngModel]="searchTerm"
+        (ngModelChange)="searchTerm = $event; onSearchChange($event)"
+        placeholder="Search technologies..."
+        class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4">
+      <div class="bg-gray-50 p-4 rounded min-h-[80px]">
+        <div *ngIf="searchResults.length > 0" class="flex flex-wrap gap-2">
+          <span *ngFor="let result of searchResults"
+                class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm">
+            {{ result }}
+          </span>
+        </div>
+        <div *ngIf="searchResults.length === 0 && searchTerm" class="text-gray-400 italic">
+          No results found
+        </div>
+        <div *ngIf="!searchTerm" class="text-gray-400 italic">
+          Type to search (debounced by 300ms)
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
